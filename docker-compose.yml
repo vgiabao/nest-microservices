@@ -1,4 +1,4 @@
-version: "3.8"
+version: '3.8'
 
 services:
   workflows-service:
@@ -15,7 +15,9 @@ services:
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=workflows
       - NATS_URL=nats://nats:4222
-    volumes:        
+    deploy:
+      replicas: 3
+    volumes:
       - ./libs:/usr/src/app/libs
       - ./package.json:/usr/src/app/package.json
       - ./tsconfig.json:/usr/src/app/tsconfig.json
@@ -49,10 +51,10 @@ services:
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=virtual-facility
       - NATS_URL=nats://nats:4222
-    volumes:        
+    volumes:
       - ./libs:/usr/src/app/libs
-      - ./package.json:/usr/src/app/package.json    
-      - ./tsconfig.json:/usr/src/app/tsconfig.json   
+      - ./package.json:/usr/src/app/package.json
+      - ./tsconfig.json:/usr/src/app/tsconfig.json
       # Note: This is usually not a good practice to mount the "node_modules" directory on the host to the container       # We are doing this for the sake of simplicity in this example       - ./node_modules:/usr/src/app/node_modules
       - ./apps/virtual-facility:/usr/src/app/apps/virtual-facility
     depends_on:
@@ -68,5 +70,5 @@ services:
   nats:
     image: nats:2.2.2-alpine
     ports:
-      - "4222:4222"
-    command: ["--jetstream"]
+      - '4222:4222'
+    command: ['--jetstream']

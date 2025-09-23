@@ -7,13 +7,19 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { WORKFLOWS_SERVICE } from '../constant';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Building]), ClientsModule.register([{
-    name: WORKFLOWS_SERVICE,
-    transport: Transport.NATS,
-    options: {
-      url: process.env.NATS_URL,
-    }
-  }])],
+  imports: [
+    TypeOrmModule.forFeature([Building]),
+    ClientsModule.register([
+      {
+        name: WORKFLOWS_SERVICE,
+        transport: Transport.NATS,
+        options: {
+          url: process.env.NATS_URL,
+          waitOnFirstConnect: true,
+        },
+      },
+    ]),
+  ],
   controllers: [BuildingController],
   providers: [BuildingService],
 })

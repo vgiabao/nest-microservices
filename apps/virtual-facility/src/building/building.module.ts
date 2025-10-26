@@ -12,10 +12,10 @@ import { WORKFLOWS_SERVICE } from '../constant';
     ClientsModule.register([
       {
         name: WORKFLOWS_SERVICE,
-        transport: Transport.NATS,
+        transport: Transport.RMQ,
         options: {
-          url: process.env.NATS_URL,
-          waitOnFirstConnect: true,
+          urls: [process.env.RABBITMQ_URL!],
+          queue: 'workflows-service',
         },
       },
     ]),

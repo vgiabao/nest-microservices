@@ -4,10 +4,12 @@ import { AppService } from './app.service';
 import { BuildingModule } from './building/building.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
-
+import { OutboxModule } from './outbox/outbox.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
-  imports: [    
+  imports: [
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.POSTGRES_HOST,
@@ -19,7 +21,8 @@ import { HealthModule } from './health/health.module';
       synchronize: true,
     }),
     BuildingModule,
-    HealthModule
+    HealthModule,
+    OutboxModule,
   ],
   controllers: [AppController],
   providers: [AppService],

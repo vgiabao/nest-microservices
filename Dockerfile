@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Define variables
 ARG APP_NAME
@@ -6,13 +6,13 @@ ARG APP_NAME
 # Create app directory
 WORKDIR /usr/src/app
 
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
+# Copy package files first for better layer caching
 COPY package*.json ./
 
-# Install app dependencies
+# Install app dependencies (this layer will be cached if package.json doesn't change)
 RUN npm install
 
-# Bundle app source
+# Copy source code (separate layer so changes don't invalidate npm install cache)
 COPY . .
 
 # Creates a "dist" folder with the production build

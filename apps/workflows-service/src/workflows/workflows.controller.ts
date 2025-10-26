@@ -1,15 +1,43 @@
 import { Controller, Get, Body, Patch, Param, Delete } from '@nestjs/common';
 import { WorkflowsService } from './workflows.service';
 import { CreateWorkflowDto, UpdateWorkflowDto } from '@app/workflows';
-import { MessagePattern, Payload } from '@nestjs/microservices';
+import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Inbox } from '../inbox/entities/inbox.entity';
+import { Repository } from 'typeorm';
 
 @Controller('workflows')
 export class WorkflowsController {
-  constructor(private readonly workflowsService: WorkflowsService) {}
+  constructor(
+    private readonly workflowsService: WorkflowsService,
+    @InjectRepository(Inbox) private inboxRepository: Repository<Inbox>,
+  ) {}
 
-  @MessagePattern('workflow.create')
-  create(@Payload() createWorkflowDto: CreateWorkflowDto) {
-    return this.workflowsService.create(createWorkflowDto);
+  @EventPattern('workflows.created')
+  async create(
+    @Payload() createWorkflowDto: CreateWorkflowDto,
+    @Ctx() context: RmqContext,
+  ) {
+    const message = context.getMessage();
+    const inboxMessage = await this.inboxRepository.findOne({
+      where: {
+        id: message.properties.messageId,
+      },
+    });
+    if (!inboxMessage) {
+      console.log(
+        'Received create workflow request to inbox repo:',
+        createWorkflowDto,
+      );
+      await this.inboxRepository.save({
+        messageId: message.properties.messageId,
+        pattern: context.getPattern(),
+        status: 'pending',
+        payload: createWorkflowDto,
+      });
+    }
+    const channel = context.getChannelRef();
+    channel.ack(message);
   }
 
   @Get()
@@ -23,7 +51,10 @@ export class WorkflowsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateWorkflowDto: UpdateWorkflowDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateWorkflowDto: UpdateWorkflowDto,
+  ) {
     return this.workflowsService.update(+id, updateWorkflowDto);
   }
 

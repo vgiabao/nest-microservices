@@ -4,10 +4,12 @@ import { WorkflowsServiceService } from './workflows-service.service';
 import { WorkflowsModule } from './workflows/workflows.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
-
+import { InboxModule } from './inbox/inbox.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
-  imports: [TypeOrmModule.forRoot({
+  imports: [
+    TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.POSTGRES_HOST,
       port: process.env.POSTGRES_PORT ? +process.env.POSTGRES_PORT : 5432,
@@ -17,8 +19,11 @@ import { HealthModule } from './health/health.module';
       autoLoadEntities: true,
       synchronize: true,
     }),
+    ScheduleModule.forRoot(),
     WorkflowsModule,
-    HealthModule],
+    HealthModule,
+    InboxModule,
+  ],
   controllers: [WorkflowsServiceController],
   providers: [WorkflowsServiceService],
 })

@@ -13,10 +13,11 @@ async function bootstrap() {
   );
   app.connectMicroservice<MicroserviceOptions>(
     {
-      transport: Transport.NATS,
+      transport: Transport.RMQ,
       options: {
-        url: process.env.NATS_URL,
-        waitOnFirstConnect: true,
+        urls: [process.env.RABBITMQ_URL!],
+        queue: 'workflows-service',
+        noAck: false,
       },
     },
     {
